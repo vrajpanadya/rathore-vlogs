@@ -3726,6 +3726,15 @@ const pool =
     connectionLimit: 10,
 
     charset: "utf8mb4",
+
+    ssl:
+      process.env.DB_SSL === "true"
+        ? {
+            minVersion: "TLSv1.2",
+            rejectUnauthorized:
+              process.env.DB_SSL_STRICT !== "false",
+          }
+        : undefined,
   });
 
 /* =========================================================
@@ -4373,13 +4382,18 @@ app.get(
     } catch (
       error
     ) {
+      console.error("Health check DB error:", error);
       return res
         .status(503)
         .json({
           ok: false,
 
           error:
-            error.message,
+            error.message ||
+            error.code ||
+            String(error),
+
+          code: error.code,
         });
     }
   }
